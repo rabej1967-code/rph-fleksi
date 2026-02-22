@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RPH Fleksi KSSR</title>
+
+<style>
+body{
+  font-family:'Segoe UI',sans-serif;
+  background:#f4f7fb;
+  margin:0;
+  padding:20px;
+}
+.container{
+  max-width:900px;
+  margin:auto;
+  background:white;
+  padding:25px;
+  border-radius:12px;
+  box-shadow:0 5px 20px rgba(0,0,0,0.08);
+}
+h1{
+  text-align:center;
+  color:#1e3a8a;
+}
+label{
+  font-weight:600;
+  display:block;
+  margin-top:15px;
+}
+input,select,textarea{
+  width:100%;
+  padding:10px;
+  margin-top:5px;
+  border-radius:6px;
+  border:1px solid #ccc;
+  box-sizing:border-box;
+}
+textarea{min-height:70px;}
+
+.section-title{
+  margin-top:30px;
+  font-weight:bold;
+  color:#1e3a8a;
+  border-bottom:2px solid #1e3a8a;
+  display:inline-block;
+  padding-bottom:4px;
+}
+
+.activity-box{
+  margin-top:10px;
+  margin-bottom:15px;
+  padding:12px;
+  border:1px solid #e2e8f0;
+  border-radius:6px;
+  background:#fafafa;
+}
+
+#aktivitiContainer{
+  margin-bottom:25px;
+}
+
+.status-ok{
+  border:2px solid #16a34a !important;
+  background:#f0fdf4;
+}
+.status-error{
+  border:2px solid #dc2626 !important;
+  background:#fef2f2;
+}
+
+button{
+  margin-top:15px;
+  padding:12px;
+  border:none;
+  border-radius:6px;
+  background:#1e3a8a;
+  color:white;
+  font-weight:bold;
+  cursor:pointer;
+}
+button:hover{
+  background:#16307a;
+}
+
+.flex-row{
+  display:flex;
+  gap:15px;
+  flex-wrap:wrap;
+}
+.flex-col{
+  flex:1;
+  min-width:150px;
+}
+
+@media print{
+  button{display:none;}
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<h1>RPH Fleksi KSSR</h1>
+
+<label>Subjek</label>
+<select>
+<option>Matematik</option>
+<option>Bahasa Melayu</option>
+<option>Bahasa Inggeris</option>
+<option>Sains</option>
+<option>Sejarah</option>
+</select>
+
+<label>Peringkat</label>
+<select id="peringkat" onchange="updateTahun()">
+<option value="Pra">Pra</option>
+<option value="Tahun">Tahun</option>
+</select>
+
+<label>Tahun / Umur</label>
+<select id="tahun"></select>
+
+<label>Tarikh</label>
+<input type="date">
+
+<div class="flex-row">
+  <div class="flex-col">
+    <label>Masa Mula</label>
+    <input type="time" id="mula" oninput="kiraJumlahMasa()">
+  </div>
+  <div class="flex-col">
+    <label>Masa Tamat</label>
+    <input type="time" id="tamat" oninput="kiraJumlahMasa()">
+  </div>
+</div>
+
+<label>Jumlah Masa PdP (minit)</label>
+<input id="jumlahMasa" readonly>
+
+<label>Jumlah Minit Aktiviti</label>
+<input id="jumlahAktiviti" readonly>
+
+<div class="section-title">Objektif Pembelajaran</div>
+<textarea></textarea>
+
+<div class="section-title">Kriteria Kejayaan</div>
+<textarea></textarea>
+
+<div class="section-title">Aktiviti PdP</div>
+<div id="aktivitiContainer"></div>
+<button onclick="tambahAktiviti()">+ Tambah Aktiviti</button>
+
+<div class="section-title">BBM</div>
+<textarea></textarea>
+
+<div class="section-title">EMK</div>
+<textarea></textarea>
+
+<div class="section-title">KBAT</div>
+<textarea></textarea>
+
+<div class="section-title">Refleksi</div>
+<textarea></textarea>
+
+<button onclick="window.print()">Eksport PDF</button>
+
+</div>
+
+<script>
+
+/* UPDATE TAHUN */
+function updateTahun(){
+  const peringkat=document.getElementById("peringkat").value;
+  const tahun=document.getElementById("tahun");
+  tahun.innerHTML="";
+  if(peringkat==="Pra"){
+    tahun.innerHTML="<option>Umur 5</option><option>Umur 6</option>";
+  }else{
+    tahun.innerHTML=
+    "<option>Tahun 1</option>"+
+    "<option>Tahun 2</option>"+
+    "<option>Tahun 3</option>"+
+    "<option>Tahun 4</option>"+
+    "<option>Tahun 5</option>"+
+    "<option>Tahun 6</option>";
+  }
+}
+updateTahun();
+
+/* KIRA MASA STABIL */
+function kiraJumlahMasa(){
+  const mula=document.getElementById("mula").value;
+  const tamat=document.getElementById("tamat").value;
+  const field=document.getElementById("jumlahMasa");
+
+  if(mula && tamat){
+    const sm=mula.split(":");
+    const tm=tamat.split(":");
+
+    const start=parseInt(sm[0])*60+parseInt(sm[1]);
+    const end=parseInt(tm[0])*60+parseInt(tm[1]);
+
+    const diff=end-start;
+
+    if(diff>0){
+      field.value=diff;
+    }else{
+      field.value="";
+    }
+  }else{
+    field.value="";
+  }
+
+  semakPadanan();
+}
+
+/* TAMBAH AKTIVITI */
+function tambahAktiviti(){
+  const container=document.getElementById("aktivitiContainer");
+  const count=container.children.length+1;
+
+  const div=document.createElement("div");
+  div.className="activity-box";
+  div.innerHTML=`
+    <strong>Aktiviti ${count}</strong>
+    <label>Minit</label>
+    <input type="number" min="0" oninput="kiraJumlahAktiviti()">
+    <label>Huraian Aktiviti</label>
+    <textarea></textarea>
+  `;
+  container.appendChild(div);
+}
+
+/* KIRA MINIT AKTIVITI */
+function kiraJumlahAktiviti(){
+  let total=0;
+  document.querySelectorAll("#aktivitiContainer input[type='number']")
+  .forEach(input=>{
+    total+=parseInt(input.value)||0;
+  });
+
+  document.getElementById("jumlahAktiviti").value=total;
+  semakPadanan();
+}
+
+/* SEMAK PADANAN */
+function semakPadanan(){
+  const masa=parseInt(document.getElementById("jumlahMasa").value)||0;
+  const aktiviti=parseInt(document.getElementById("jumlahAktiviti").value)||0;
+
+  const field=document.getElementById("jumlahAktiviti");
+  field.classList.remove("status-ok","status-error");
+
+  if(masa>0 && aktiviti>0){
+    if(masa===aktiviti){
+      field.classList.add("status-ok");
+    }else{
+      field.classList.add("status-error");
+    }
+  }
+}
+
+</script>
+</body>
+</html>
